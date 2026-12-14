@@ -157,19 +157,27 @@ describe("capture forms", () => {
     }
   });
 
-  test("a shiny-only species is registered independently of the classic form", () => {
+  test("a shiny caught first stays shiny until the classic form is caught and chosen", () => {
     const at = Date.now();
     herdr.state[G.GAME] = { wild: [{ id: 10, balls: 1, at, shiny: true }] };
     roll(0);
     expect(G.throwBall()).toBe("caught");
     expect(G.game().captures).toEqual({ classic: {}, shiny: { 10: 1 } });
     expect(G.game().dex[10]).toMatchObject({ how: "wild", shiny: true });
+    G.setParty([10]);
+    expect(G.game().shinyAppearance).toEqual([10]);
+    expect(() => G.setPartyAppearance(10, false)).toThrow("Catch a classic Caterpie first");
     roll(0.99);
     G.spawnWild(10);
     roll(0);
     expect(G.throwBall()).toBe("caught");
     expect(G.game().captures).toEqual({ classic: { 10: 1 }, shiny: { 10: 1 } });
     expect(G.game().dex[10].shiny).toBe(true);
+    expect(G.game().shinyAppearance).toEqual([10]);
+    G.setPartyAppearance(10, false);
+    expect(G.game()).toMatchObject({ party: [10], shinyAppearance: [] });
+    G.setPartyAppearance(10, true);
+    expect(G.game().shinyAppearance).toEqual([10]);
   });
 
   test("migration credits only documented wild captures and preserves historical shiny registrations", () => {
@@ -185,9 +193,9 @@ describe("capture forms", () => {
       encounters: { seen: 14, caught: 10, fled: 4 },
       captures: { classic: { 4: 0, 25: 1 }, shiny: { 10: 1, 133: 0 } },
     });
-    G.setPartyAppearance(10, true);
+    expect(() => G.setPartyAppearance(10, false)).toThrow("Catch a classic Caterpie first");
     G.migrateSave();
-    expect(G.game().shinyAppearance).toEqual([10]);
+    expect(G.game().shinyAppearance).toEqual([10, 133]);
   });
 });
 

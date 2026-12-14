@@ -201,11 +201,13 @@ test("a thrown ball plays the encounter on the server and returns the outcome", 
   expect(shared(CAUGHT)).toContain(143);
 });
 
-test("the appearance action is gated by a shiny capture and persists without changing the party", async () => {
+test("the appearance action requires the requested form and persists without changing the party", async () => {
   setShared(CAUGHT, [4, 10]);
   setShared(GAME, { party: [4, 10], pokemon: { 10: 80 }, captures: { classic: { 10: 8 }, shiny: {} } });
-  expect(await call("setPartyAppearance", 10, true)).toMatchObject({ ok: false });
-  setShared(GAME, { ...shared(GAME), shiny: [10], captures: { classic: { 10: 8 }, shiny: { 10: 2 } } });
+  expect(await call("setPartyAppearance", 10, true)).toEqual({ ok: false, error: "Catch a shiny Caterpie first" });
+  setShared(GAME, { ...shared(GAME), shiny: [10], shinyAppearance: [10], captures: { classic: {}, shiny: { 10: 2 } } });
+  expect(await call("setPartyAppearance", 10, false)).toEqual({ ok: false, error: "Catch a classic Caterpie first" });
+  setShared(GAME, { ...shared(GAME), shinyAppearance: [], captures: { classic: { 10: 8 }, shiny: { 10: 2 } } });
   expect(await call("setPartyAppearance", 10, "false")).toMatchObject({ ok: false });
   expect(await call("setPartyAppearance", 10, true)).toEqual({ ok: true, value: true });
   expect(JSON.parse(saveFile())[GAME]).toMatchObject({
