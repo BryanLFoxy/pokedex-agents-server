@@ -61,7 +61,7 @@ It listens on `127.0.0.1:7151`, and only there.
 | finish work while a wild Pokemon waits | 15% of finished tasks bring a **wild Pokemon fit for your level** to the tall grass (up to 5, a day each). Every task you finish meanwhile weakens it. |
 | start in a new repo | The project gets a **mascot from your Pokedex**. While you have fewer Pokemon than projects, it's a **helper** caught on the spot (up to 5). |
 | keep you waiting | Answer a blocked agent within 2 minutes and its project's next task earns **+25% XP**. In hard mode, ignore it for 10 and its mascot faints. |
-| keep showing up | An **active-day streak**: 5 of every 7 days keeps it, so weekends are free. At 7 days new catches can be **shiny** (1 in 8), at 30 days 1 in 4. |
+| keep showing up | An **active-day streak**: 5 of every 7 days keeps it, so weekends are free. At 7 days wild encounters can be **shiny** (1 in 8), at 30 days 1 in 4. Classic and shiny wild catches count separately, even for species already registered. |
 | take a holiday | **Rested XP**: each extra day off banks a day of your average XP, and XP counts double until it's spent. |
 
 <table>

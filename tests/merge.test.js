@@ -32,6 +32,16 @@ test("counts add up, sets join, the earlier dex entry and the later streak are k
   expect(m[PR]).toEqual({ space: "/repo" });
 });
 
+test("mixed-version merges count both forms without overwriting the local appearance", () => {
+  const merged = mergeSaves(
+    { [C]: [10], [G]: { version: 8, captures: { classic: { 10: 8 }, shiny: { 10: 2 } }, shiny: [10], shinyAppearance: [10] } },
+    { [C]: [4, 10], [G]: { version: 7, dex: { 4: { how: "starter" }, 10: { how: "wild" } } } },
+  );
+  expect(merged[G]).toMatchObject({
+    captures: { classic: { 4: 0, 10: 9 }, shiny: { 10: 2 } }, shinyAppearance: [10],
+  });
+});
+
 test("a null game on either side is an empty one", () => {
   expect(mergeSaves({ [G]: { tasks: 2 } }, { [G]: null })[G].tasks).toBe(2);
   expect(mergeSaves({ [G]: null }, { [G]: { tasks: 3 } })[G].tasks).toBe(3);

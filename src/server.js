@@ -12,7 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { STATE_DIR, writeJson, locked, shared, setShared, sharedFile, allShared, notes, asCaller } from "./store.js";
-import { game, throwBall, runAway, spawnWild, useItem, recordCatches, finishTask, finishSubTask, unblocked, migrateProject, checkBadges, migrateSave, digest, setOption, assignPartners, fixPartners, setPartner, chooseStarter, setParty, setLead, claimGift, result, markSeen, rerollQuest, quests, liveStreak, liveWeek, gymView, GAME, CAUGHT, PARTNERS, PROJECTS, SAVE_VERSION, RULES_VERSION } from "./game.js";
+import { game, throwBall, runAway, spawnWild, useItem, recordCatches, finishTask, finishSubTask, unblocked, migrateProject, checkBadges, migrateSave, digest, setOption, assignPartners, fixPartners, setPartner, chooseStarter, setParty, setLead, setPartyAppearance, claimGift, result, markSeen, rerollQuest, quests, liveStreak, liveWeek, gymView, GAME, CAUGHT, PARTNERS, PROJECTS, SAVE_VERSION, RULES_VERSION } from "./game.js";
 import { mergeSaves } from "./merge.js";
 import { projectId as pid, hashOnly, hashSave } from "./keys.js";
 import { shareText, intentUrl, renderCard, spriteDir, copyImage } from "./share.js";
@@ -74,6 +74,7 @@ const ACTIONS = {
   chooseStarter: (id) => chooseStarter(dexId(id)),
   setParty: (ids) => setParty((Array.isArray(ids) ? ids : []).map(dexId)),
   setLead: (id) => setLead(dexId(id)),
+  setPartyAppearance: (id, shiny) => setPartyAppearance(dexId(id), shiny),
   claimGift: (tr, id) => claimGift(Number(tr), dexId(id)),
   // What a finished turn produced: "commit", "green" (tests or CI) or "merged".
   result: (project, kind) => result(pid(project), String(kind)),

@@ -203,14 +203,16 @@ export function renderCard(g, caught, partners, sprites) {
 
   // The party, lead first.
   const team = (g.party ?? []).map((id) => [id, g.pokemon?.[id] ?? 0]);
+  const partySprite = (id, shiny) => (shiny && load(sprites, `shiny/${id}`)) || load(sprites, id);
 
   c.rect(56, 120, 400, 420, C.lcd);
   if (team.length) {
     const [id, xp] = team[0];
-    const img = load(sprites, id);
+    const shiny = g.shinyAppearance.includes(id);
+    const img = partySprite(id, shiny);
     if (img) c.art(img, 76, 140, 360);
     const lv = `LV ${levelOf(xp)}`;
-    c.text(56, 562, nameOf(id), g.shiny.includes(id) ? C.gold : C.cream, 4);
+    c.text(56, 562, nameOf(id), shiny ? C.gold : C.cream, 4);
     c.text(456 - lv.length * 24, 562, lv, C.gold, 4);
   } else c.text(92, 320, "NO PARTNER YET", C.panel, 3);
 
@@ -241,8 +243,9 @@ export function renderCard(g, caught, partners, sprites) {
 
   c.text(X0, 452, "TEAM", C.muted, 2);
   team.slice(1, 7).forEach(([id, xp], i) => {
-    const x = X0 + i * 110, img = load(sprites, id);
-    c.rect(x, 476, 96, 96, g.shiny.includes(id) ? C.shiny : C.panel);
+    const shiny = g.shinyAppearance.includes(id);
+    const x = X0 + i * 110, img = partySprite(id, shiny);
+    c.rect(x, 476, 96, 96, shiny ? C.shiny : C.panel);
     if (img) c.art(img, x + 8, 484, 80);
     c.text(x, 582, `LV ${levelOf(xp)}`, C.cream, 2);
   });

@@ -115,6 +115,82 @@ describe("the party", () => {
   });
 });
 
+describe("capture forms", () => {
+  test("a missed shiny does not unlock it; eight classic and two shiny catches count separately", () => {
+    setSystemTime(new Date(2027, 0, 7, 10));
+    try {
+      G.chooseStarter(4);
+      const capture = (shiny) => {
+        roll(shiny ? 0 : 0.99);
+        G.spawnWild(10);
+        expect(Boolean(G.game().wild[0].shiny)).toBe(shiny);
+        roll(0.5); // caught, but above any shiny roll threshold
+        expect(G.throwBall()).toBe("caught");
+      };
+      for (let i = 0; i < 8; i++) capture(false);
+      G.setParty([4, 10]);
+      expect(() => G.setPartyAppearance(10, true)).toThrow("Catch a shiny Caterpie first");
+      herdr.state[G.GAME].streak = { last: "2027-01-07", days: 7 };
+      roll(0);
+      G.spawnWild(10);
+      roll(0.99);
+      expect(G.throwBall()).toBe("missed");
+      expect(G.game().wild[0].shiny).toBe(true);
+      expect(() => G.setPartyAppearance(10, true)).toThrow("Catch a shiny Caterpie first");
+      G.runAway();
+      expect(G.game().wild).toEqual([]);
+      capture(true);
+      capture(true);
+      expect(G.game().captures).toEqual({ classic: { 4: 0, 10: 8 }, shiny: { 10: 2 } });
+      expect(herdr.state[G.CAUGHT]).toEqual([4, 10]);
+      const { pokemon, party } = G.game();
+      expect(G.game().shinyAppearance).toEqual([]);
+      G.setPartyAppearance(10, true);
+      expect(G.game()).toMatchObject({ pokemon, party, shinyAppearance: [10] });
+      G.setPartyAppearance(10, false);
+      expect(G.game().shinyAppearance).toEqual([]);
+      expect(G.game().captures.shiny[10]).toBe(2);
+      G.setParty([4]);
+      expect(() => G.setPartyAppearance(10, true)).toThrow("isn't in your party");
+    } finally {
+      setSystemTime();
+    }
+  });
+
+  test("a shiny-only species is registered independently of the classic form", () => {
+    const at = Date.now();
+    herdr.state[G.GAME] = { wild: [{ id: 10, balls: 1, at, shiny: true }] };
+    roll(0);
+    expect(G.throwBall()).toBe("caught");
+    expect(G.game().captures).toEqual({ classic: {}, shiny: { 10: 1 } });
+    expect(G.game().dex[10]).toMatchObject({ how: "wild", shiny: true });
+    roll(0.99);
+    G.spawnWild(10);
+    roll(0);
+    expect(G.throwBall()).toBe("caught");
+    expect(G.game().captures).toEqual({ classic: { 10: 1 }, shiny: { 10: 1 } });
+    expect(G.game().dex[10].shiny).toBe(true);
+  });
+
+  test("migration credits only documented wild captures and preserves historical shiny registrations", () => {
+    herdr.state[G.CAUGHT] = [4, 10, 25, 133];
+    herdr.state[G.GAME] = {
+      version: 7, party: [4, 10], pokemon: { 10: 80 }, shiny: [10, 133],
+      encounters: { seen: 14, caught: 10, fled: 4 },
+      dex: { 4: { how: "starter" }, 10: { how: "wild" }, 25: { how: "wild" }, 133: { how: "gift" } },
+    };
+    G.migrateSave();
+    expect(G.game()).toMatchObject({
+      version: G.SAVE_VERSION, party: [4, 10], pokemon: { 10: 80 },
+      encounters: { seen: 14, caught: 10, fled: 4 },
+      captures: { classic: { 4: 0, 25: 1 }, shiny: { 10: 1, 133: 0 } },
+    });
+    G.setPartyAppearance(10, true);
+    G.migrateSave();
+    expect(G.game().shinyAppearance).toEqual([10]);
+  });
+});
+
 describe("gifts at trainer levels", () => {
   test("a single gift arrives by itself; a choice waits for the person", () => {
     withParty([1], {}, { lifetime: 40 * 25 - 10 });
@@ -534,7 +610,7 @@ describe("save versions and local stats", () => {
     };
     G.migrateSave();
     expect(G.game()).toMatchObject({
-      version: 7, deliveries: ["2027-01-04", "2027-01-06"], badges: G.KANTO.slice(0, 7), streak: { active: 65 },
+      version: G.SAVE_VERSION, deliveries: ["2027-01-04", "2027-01-06"], badges: G.KANTO.slice(0, 7), streak: { active: 65 },
       gyms: { ...gyms, need: [[50, 100, 40], [50, 100, 90], [50, 30, 40], [50, 30, 90]] },
     });
     G.migrateSave();
