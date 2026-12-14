@@ -1,6 +1,6 @@
 // Two saves made one: the server's and another app's (Herdr's shared.json), each earned on its
 // own agents. Counts add up, sets join, and for a choice both made (a partner) `theirs` wins.
-import { GAME, CAUGHT, PARTNERS, PROJECTS, GYMS, withCaptureForms } from "./game.js";
+import { GAME, CAUGHT, PARTNERS, PROJECTS, GYMS, withCaptureForms, withPartyForms } from "./game.js";
 
 const sumBy = (a = {}, b = {}) => {
   const out = { ...a };
@@ -54,7 +54,6 @@ function mergeGame(a, b) {
       classic: sumBy(a.captures.classic, b.captures.classic),
       shiny: sumBy(a.captures.shiny, b.captures.shiny),
     },
-    shinyAppearance: union(a.shinyAppearance, b.shinyAppearance?.filter(id => !Object.hasOwn(a.captures.shiny, id))),
     encounter: null,
     wild: [],
     happy: {},
@@ -72,8 +71,9 @@ function mergeGame(a, b) {
 
 // `mine` and `theirs` hold the save keys (GAME, CAUGHT, PARTNERS, PROJECTS); returns the merged ones.
 export function mergeSaves(mine, theirs) {
+  const formsOf = (save) => withPartyForms(withCaptureForms(save[GAME] ?? {}, save[CAUGHT]));
   return {
-    [GAME]: mergeGame(withCaptureForms(mine[GAME] ?? {}, mine[CAUGHT]), withCaptureForms(theirs[GAME] ?? {}, theirs[CAUGHT])),
+    [GAME]: mergeGame(formsOf(mine), formsOf(theirs)),
     [CAUGHT]: union(mine[CAUGHT], theirs[CAUGHT]).sort((x, y) => x - y),
     [PARTNERS]: { ...(mine[PARTNERS] ?? {}), ...(theirs[PARTNERS] ?? {}) },
     [PROJECTS]: { ...(mine[PROJECTS] ?? {}), ...(theirs[PROJECTS] ?? {}) },

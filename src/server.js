@@ -12,7 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { STATE_DIR, writeJson, locked, shared, setShared, sharedFile, allShared, notes, asCaller } from "./store.js";
-import { game, throwBall, runAway, spawnWild, useItem, recordCatches, finishTask, finishSubTask, unblocked, migrateProject, checkBadges, migrateSave, digest, setOption, assignPartners, fixPartners, setPartner, chooseStarter, setParty, setLead, setPartyAppearance, claimGift, result, markSeen, rerollQuest, quests, liveStreak, liveWeek, gymView, GAME, CAUGHT, PARTNERS, PROJECTS, SAVE_VERSION, RULES_VERSION } from "./game.js";
+import { game, throwBall, runAway, spawnWild, useItem, recordCatches, finishTask, finishSubTask, unblocked, migrateProject, checkBadges, migrateSave, digest, setOption, assignPartners, fixPartners, setPartner, chooseStarter, setParty, setLead, claimGift, result, markSeen, rerollQuest, quests, liveStreak, liveWeek, gymView, GAME, CAUGHT, PARTNERS, PROJECTS, SAVE_VERSION, RULES_VERSION } from "./game.js";
 import { mergeSaves } from "./merge.js";
 import { projectId as pid, hashOnly, hashSave } from "./keys.js";
 import { shareText, intentUrl, renderCard, spriteDir, copyImage } from "./share.js";
@@ -23,6 +23,11 @@ const SORTS = ["priority", "grouped"];
 const dexId = (n) => {
   if (!Number.isInteger(n) || n < 1 || n > 151) throw new Error(`${n} is not a Kanto number (1 to 151)`);
   return n;
+};
+const partyKey = (key) => {
+  if (!Number.isInteger(key)) throw new Error(`${key} is not a party member key`);
+  dexId(Math.abs(key));
+  return key;
 };
 const caught = () => shared(CAUGHT) ?? [];
 const queueIndex = (n) => (Number.isInteger(n) && n >= 0 ? n : 0);
@@ -69,12 +74,11 @@ const ACTIONS = {
   digest: () => digest(),
   // { alert: "off" | "on" | "smart" } or { hardMode: true | false }.
   setOption: (key, value) => setOption(String(key), value),
-  useItem: (id, item) => useItem(dexId(Number(id)), String(item)),
+  useItem: (key, item) => useItem(partyKey(key), String(item)),
   // The party (the first leads): pick the starter once, then reorder or swap any time.
   chooseStarter: (id) => chooseStarter(dexId(id)),
-  setParty: (ids) => setParty((Array.isArray(ids) ? ids : []).map(dexId)),
-  setLead: (id) => setLead(dexId(id)),
-  setPartyAppearance: (id, shiny) => setPartyAppearance(dexId(id), shiny),
+  setParty: (keys) => setParty((Array.isArray(keys) ? keys : []).map(partyKey)),
+  setLead: (key) => setLead(partyKey(key)),
   claimGift: (tr, id) => claimGift(Number(tr), dexId(id)),
   // What a finished turn produced: "commit", "green" (tests or CI) or "merged".
   result: (project, kind) => result(pid(project), String(kind)),

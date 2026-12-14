@@ -32,13 +32,13 @@ test("counts add up, sets join, the earlier dex entry and the later streak are k
   expect(m[PR]).toEqual({ space: "/repo" });
 });
 
-test("mixed-version merges count both forms without overwriting the local appearance", () => {
+test("mixed-version merges add XP and captures to their own forms", () => {
   const merged = mergeSaves(
-    { [C]: [10], [G]: { version: 8, captures: { classic: { 10: 8 }, shiny: { 10: 2 } }, shiny: [10], shinyAppearance: [10] } },
-    { [C]: [4, 10], [G]: { version: 7, dex: { 4: { how: "starter" }, 10: { how: "wild" } } } },
+    { [C]: [10], [G]: { version: 8, party: [10], pokemon: { 10: 44 }, captures: { classic: { 10: 8 }, shiny: { 10: 2 } }, shiny: [10], shinyAppearance: [10] } },
+    { [C]: [4, 10], [G]: { version: 7, pokemon: { 10: 80 }, dex: { 4: { how: "starter" }, 10: { how: "wild" } } } },
   );
   expect(merged[G]).toMatchObject({
-    captures: { classic: { 4: 0, 10: 9 }, shiny: { 10: 2 } }, shinyAppearance: [10],
+    party: [-10], pokemon: { 10: 80, "-10": 44 }, captures: { classic: { 4: 0, 10: 9 }, shiny: { 10: 2 } },
   });
 });
 
